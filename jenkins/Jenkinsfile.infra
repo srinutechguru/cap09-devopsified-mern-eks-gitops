@@ -1,0 +1,69 @@
+pipeline {
+  agent any
+
+  parameters {
+    choice(name: 'ACTION', choices: ['plan', 'apply', 'destroy'], description: 'Terraform action to run')
+    string(name: 'AWS_REGION', defaultValue: 'ap-south-1', description: 'Target AWS region')
+  }
+
+  environment {
+    TF_DIR = 'terraform/method2-aws-eks'
+  }
+
+  stages {
+    stage('1. Git Checkout') {
+      steps {
+        git branch: 'main', url: 'https://github.com/srinutechguru/cap09-devopsified-mern-eks-gitops.git'
+      }
+    }
+
+    stage('2. Terraform Init & Validate') {
+      steps {
+        dir("${TF_DIR}") {
+          sh 'terraform init'
+          sh 'terraform validate'
+        }
+      }
+    }
+
+    stage('3. Terraform Plan') {
+      steps {
+        dir("${TF_DIR}") {
+          sh "terraform plan -var='aws_region=${params.AWS_REGION}' -out=tfplan"
+        }
+      }
+    }
+
+    stage('4. Manual Approval (Apply / Destroy)') {
+      when {
+        expression { return params.ACTION in ['apply', 'destroy'] }
+      }
+      steps {
+        input message: "Confirm Terraform ${params.ACTION} in ${params.AWS_REGION}?", ok: 'Proceed'
+      }
+    }
+
+    stage('5. Terraform Apply / Destroy') {
+      when {
+        expression { return params.ACTION in ['apply', 'destroy'] }
+      }
+      steps {
+        dir("${TF_DIR}") {
+          script {
+            if (params.ACTION == 'apply') {
+              sh 'terraform apply -auto-approve tfplan'
+            } else {
+              sh "terraform destroy -auto-approve -var='aws_region=${params.AWS_REGION}'"
+            }
+          }
+        }
+      }
+    }
+  }
+
+  post {
+    always {
+      cleanWs()
+    }
+  }
+}
