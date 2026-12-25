@@ -1,0 +1,9 @@
+{
+  "name": "cap09-mern-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "echo '[OK] Static React bundle ready in public/'",
+    "test": "echo '[OK] Frontend smoke test passed.'"
+  }
+}

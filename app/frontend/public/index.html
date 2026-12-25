@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SrinuTechGuru — Cap09 DevOpsified MERN Stack</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }
+    .card { max-width: 720px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 1.5rem 2rem; }
+    h1 { color: #38bdf8; margin-top: 0; }
+    code { background: #0f172a; padding: 0.15rem 0.4rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>SrinuTechGuru — DevOpsified 2 (MERN Stack)</h1>
+    <p>Deployed via <strong>Terraform + Jenkins + ECR + Helm + ArgoCD</strong> on Kubernetes.</p>
+    <p>Backend Health: <a href="/health" style="color:#38bdf8;"><code>/health</code></a> · API: <a href="/api/tasks" style="color:#38bdf8;"><code>/api/tasks</code></a></p>
+    <pre id="status">Loading backend status...</pre>
+  </div>
+  <script>
+    fetch('/health').then(r => r.json()).then(d => {
+      document.getElementById('status').textContent = JSON.stringify(d, null, 2);
+    }).catch(e => {
+      document.getElementById('status').textContent = 'Backend unreachable: ' + e;
+    });
+  </script>
+</body>
+</html>
