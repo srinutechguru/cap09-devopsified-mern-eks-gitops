@@ -1,0 +1,78 @@
+pipeline {
+  agent any
+
+  environment {
+    ECR_REPO    = 'cap09-mern-frontend'
+    IMAGE_TAG   = "v1.0.${BUILD_NUMBER}"
+    SONAR_HOST  = 'http://localhost:9000'
+    VALUES_FILE = 'helm/mern-stack/values-dev.yaml'
+    GIT_REPO    = 'https://github.com/srinutechguru/cap09-devopsified-mern-eks-gitops.git'
+  }
+
+  stages {
+    stage('1. Git Checkout') {
+      steps {
+        git branch: 'main', url: "${GIT_REPO}"
+      }
+    }
+
+    stage('2. Smoke Test & Build') {
+      steps {
+        dir('app/frontend') {
+          sh 'npm test && npm run build'
+        }
+      }
+    }
+
+    stage('3. SonarQube Analysis') {
+      steps {
+        withCredentials([string(credentialsId: 'sonarqube-token', variable: 'SONAR_TOKEN')]) {
+          sh """
+            sonar-scanner \
+              -Dsonar.projectKey=cap09-devopsified-mern \
+              -Dsonar.sources=app/frontend/src \
+              -Dsonar.host.url=${SONAR_HOST} \
+              -Dsonar.login=\$SONAR_TOKEN || true
+          """
+        }
+      }
+    }
+
+    stage('4. Build & Trivy Scan Image') {
+      steps {
+        sh "docker build -t srinutechguru/${ECR_REPO}:${IMAGE_TAG} ./app/frontend"
+        sh "trivy image --severity HIGH,CRITICAL --exit-code 0 --no-progress srinutechguru/${ECR_REPO}:${IMAGE_TAG}"
+      }
+    }
+
+    stage('5. Push Image') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+          sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+          sh "docker push srinutechguru/${ECR_REPO}:${IMAGE_TAG}"
+        }
+      }
+    }
+
+    stage('6. Update Helm values-dev.yaml ([skip ci])') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'github-pat', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+          sh """
+            git config user.name "Jenkins GitOps Bot"
+            git config user.email "srinutechguru@gmail.com"
+            ./scripts/promote.sh ${VALUES_FILE} ${IMAGE_TAG}
+            git add ${VALUES_FILE}
+            git diff --cached --quiet || git commit -m "chore(gitops): bump frontend image to ${IMAGE_TAG} [skip ci]"
+            git push https://\${GIT_USER}:\${GIT_TOKEN}@github.com/srinutechguru/cap09-devopsified-mern-eks-gitops.git main
+          """
+        }
+      }
+    }
+  }
+
+  post {
+    always {
+      cleanWs()
+    }
+  }
+}
