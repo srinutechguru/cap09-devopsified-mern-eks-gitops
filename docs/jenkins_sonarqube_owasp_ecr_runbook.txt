@@ -1,0 +1,13 @@
+================================================================================
+cap09-devopsified-mern-eks-gitops — JENKINS, SONARQUBE, OWASP & ECR SETUP
+================================================================================
+
+1. Jenkins Credentials Required
+   - sonarqube-token   (Secret text)
+   - dockerhub-creds   (Username/Password -> srinutechguru)
+   - github-pat        (Username/Password -> Personal Access Token with repo scope)
+
+2. Recommended Jenkins Jobs
+   - cap09-infra     -> jenkins/Jenkinsfile.infra
+   - cap09-backend   -> jenkins/Jenkinsfile.backend
+   - cap09-frontend  -> jenkins/Jenkinsfile.frontend

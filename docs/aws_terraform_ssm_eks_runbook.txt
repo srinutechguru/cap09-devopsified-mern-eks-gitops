@@ -1,0 +1,29 @@
+================================================================================
+cap09-devopsified-mern-eks-gitops — METHOD 2: AWS PRIVATE EKS + SSM RUNBOOK
+================================================================================
+
+1. Provision VPC, SSM Jump Server, Private EKS 1.31, ECR & ALB IRSA
+   cd terraform/method2-aws-eks
+   terraform init && terraform validate && terraform plan
+   terraform apply -auto-approve
+
+2. Connect to Jump Server via AWS SSM Session Manager (NO SSH KEYS)
+   aws ssm start-session --target $(terraform output -raw ssm_jump_instance_id)
+
+3. Configure kubeconfig on the Jump Server
+   aws eks update-kubeconfig --region ap-south-1 --name cap09-mern-eks
+   kubectl get nodes
+
+4. Install ArgoCD & Prometheus/Grafana via Helm
+   helm repo add argo https://argoproj.github.io/argo-helm
+   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+   helm repo update
+
+   helm upgrade --install argocd argo/argo-cd -n argocd --create-namespace --version 7.6.8 \
+     --set configs.params."server\.insecure"=true
+   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+     -n monitoring --create-namespace -f ../../monitoring/prometheus-values.yaml
+
+5. Apply ArgoCD AppProject & ApplicationSet
+   kubectl apply -f ../../argocd/app-project.yaml
+   kubectl apply -f ../../argocd/applicationset.yaml

@@ -1,0 +1,12 @@
+================================================================================
+DEVOPSIFIED 2 — CI TOOL PORTABILITY (JENKINS -> OTHER CI PLATFORMS)
+================================================================================
+
+Stage                    | Jenkins (Cap09)          | GitHub Actions / GitLab / Azure / CodePipeline
+-------------------------------------------------------------------------------------------------
+1. Test & Lint           | npm test                 | run: npm test
+2. SAST & SCA            | sonar-scanner + OWASP DC | Official Sonar / OWASP action or step
+3. Image Build & Scan    | docker build + trivy     | docker/build-push-action + aquasecurity/trivy
+4. Registry Push         | Docker Hub / Amazon ECR  | ECR Login action / OIDC role assumption
+5. GitOps Tag Bump       | scripts/promote.sh       | Same script + git commit "[skip ci]" & push
+6. CD Reconciliation     | ArgoCD ApplicationSet    | Identical (ArgoCD stays unchanged!)

@@ -1,0 +1,31 @@
+================================================================================
+cap09-devopsified-mern-eks-gitops — METHOD 1: LOCAL KIND (cka) RUNBOOK
+================================================================================
+
+1. Bootstrap & Validate
+   cp .env.example .env
+   chmod +x scripts/*.sh
+   ./scripts/autofix.sh
+   ./scripts/validate.sh
+
+2. Provision 6 Namespaces via Terraform (Method 1)
+   cd terraform/method1-local-kind
+   terraform init && terraform validate && terraform apply -auto-approve
+   cd ../..
+
+3. Build & Load MERN Images into KinD (cka)
+   ./scripts/build-and-load.sh v1.0.0
+
+4. Install via Helm Chart (dev)
+   helm upgrade --install cap09-dev helm/mern-stack \
+     -n cap09-dev -f helm/mern-stack/values-dev.yaml
+
+5. Verify Pods & Reverse-Proxy Connectivity
+   kubectl get pods,svc -n cap09-dev
+   kubectl port-forward svc/mern-frontend -n cap09-dev 8090:80 &
+   curl -sf http://localhost:8090/health && echo ""
+   curl -sf http://localhost:8090/api/tasks && echo ""
+
+6. Cleanup
+   helm uninstall cap09-dev -n cap09-dev
+   cd terraform/method1-local-kind && terraform destroy -auto-approve && cd ../..
