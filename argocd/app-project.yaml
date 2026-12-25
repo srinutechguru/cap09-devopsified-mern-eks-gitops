@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: srinutechguru-cap09
+  namespace: argocd
+spec:
+  description: DevOpsified 2 MERN Stack GitOps Project
+  sourceRepos:
+    - https://github.com/srinutechguru/cap09-devopsified-mern-eks-gitops.git
+  destinations:
+    - namespace: "cap09-*"
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

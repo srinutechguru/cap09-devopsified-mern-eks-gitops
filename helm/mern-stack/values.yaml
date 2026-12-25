@@ -1,0 +1,38 @@
+env: dev
+
+mongodb:
+  image: mongo:7.0
+  storage: 1Gi
+  memoryRequest: "256Mi"
+  memoryLimit: "512Mi"
+
+backend:
+  repository: srinutechguru/cap09-mern-backend
+  tag: "v1.0.0"
+  replicas: 1
+  port: 5000
+  memoryRequest: "128Mi"
+  memoryLimit: "256Mi"
+
+frontend:
+  repository: srinutechguru/cap09-mern-frontend
+  tag: "v1.0.0"
+  replicas: 1
+  port: 8080
+  memoryRequest: "64Mi"
+  memoryLimit: "128Mi"
+
+hpa:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+ingress:
+  enabled: false
+  className: alb
+  host: mern.srinutechguru.com

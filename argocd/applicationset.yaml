@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cap09-mern-envs
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: cap09-dev
+            valuesFile: values-dev.yaml
+          - env: prod
+            namespace: cap09-prod
+            valuesFile: values-prod.yaml
+  template:
+    metadata:
+      name: "cap09-mern-{{env}}"
+    spec:
+      project: srinutechguru-cap09
+      source:
+        repoURL: "https://github.com/srinutechguru/cap09-devopsified-mern-eks-gitops.git"
+        targetRevision: main
+        path: helm/mern-stack
+        helm:
+          valueFiles:
+            - "{{valuesFile}}"
+      destination:
+        server: "https://kubernetes.default.svc"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true
