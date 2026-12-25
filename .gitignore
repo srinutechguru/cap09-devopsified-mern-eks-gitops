@@ -1,0 +1,10 @@
+.env
+node_modules/
+dist/
+build/
+*.log
+.terraform/
+*.tfstate
+*.tfstate.*
+dependency-check-report.*
+.DS_Store
