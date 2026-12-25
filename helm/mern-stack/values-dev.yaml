@@ -1,0 +1,11 @@
+env: dev
+
+backend:
+  repository: srinutechguru/cap09-mern-backend
+  tag: "v1.0.0"
+  replicas: 1
+
+frontend:
+  repository: srinutechguru/cap09-mern-frontend
+  tag: "v1.0.0"
+  replicas: 1

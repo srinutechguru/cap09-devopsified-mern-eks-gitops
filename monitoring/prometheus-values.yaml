@@ -1,0 +1,13 @@
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    serviceMonitorSelectorNilUsesHelmValues: false
+
+grafana:
+  enabled: true
+  adminPassword: "change-me-in-secret"
+  service:
+    type: ClusterIP
+
+alertmanager:
+  enabled: true

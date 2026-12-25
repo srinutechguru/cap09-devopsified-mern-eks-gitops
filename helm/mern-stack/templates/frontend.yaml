@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mern-frontend
+  labels:
+    app: mern-frontend
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      app: mern-frontend
+  template:
+    metadata:
+      labels:
+        app: mern-frontend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: frontend
+          image: "{{ .Values.frontend.repository }}:{{ .Values.frontend.tag }}"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ .Values.frontend.port }}
+          resources:
+            requests:
+              memory: {{ .Values.frontend.memoryRequest | quote }}
+            limits:
+              memory: {{ .Values.frontend.memoryLimit | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mern-frontend
+spec:
+  selector:
+    app: mern-frontend
+  ports:
+    - port: 80
+      targetPort: {{ .Values.frontend.port }}
